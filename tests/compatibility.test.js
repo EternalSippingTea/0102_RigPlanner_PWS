@@ -73,3 +73,9 @@ test("12. Build kosong tetap KOMPATIBEL (tidak ada yang Tidak Cocok)", () => {
     assert.strictEqual(s.compatibility_status, "KOMPATIBEL");
     assert.strictEqual(s.total_price, 0);
 });
+
+test("13. K-01 penulisan socket berbeda (am5, LGA 1700) tetap cocok", () => {
+    const part = (category, socket) => ({ category, quantity: 1, component: { price: 1, specs: { socket } } });
+    assert.strictEqual(rule(calculateSummary(1, [part("CPU", "AM5"), part("Motherboard", "am5")]), "K-01").status, STATUS.COCOK);
+    assert.strictEqual(rule(calculateSummary(1, [part("CPU", "LGA1700"), part("Motherboard", "LGA 1700")]), "K-01").status, STATUS.COCOK);
+});
