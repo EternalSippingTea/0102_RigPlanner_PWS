@@ -4,6 +4,9 @@ Backend REST API untuk aplikasi Android **RigPlanner**, aplikasi perencanaan kon
 
 **Farhan Rasyid Mustaqim - 20240140102**
 
+- API online: https://rig-planner-pws.vercel.app
+- Swagger UI: https://rig-planner-pws.vercel.app/api-docs
+
 ## Teknologi
 
 | Bagian | Teknologi |
@@ -137,13 +140,13 @@ Vercel tidak dapat mengakses PostgreSQL di laptop, jadi versi online memakai dat
    | `JWT_EXPIRES_IN` | `15m` |
    | `JWT_REFRESH_EXPIRES_IN` | `7d` |
 
-5. Kirim satu request, misalnya `POST https://<nama-project>.vercel.app/api/v1/auth/register`. Tabel dibuat otomatis pada request pertama.
+5. Kirim satu request, misalnya `POST https://rig-planner-pws.vercel.app/api/v1/auth/register`. Tabel dibuat otomatis pada request pertama.
 6. Isi komponen bawaan **sekali saja** dari laptop (PowerShell), lalu tutup terminal tersebut agar perintah berikutnya kembali memakai database lokal:
    ```powershell
    $env:NODE_ENV="production"; $env:POSTGRES_URL="<POSTGRES_URL dari Supabase>"
    npm run seed
    ```
-7. Buka `https://<nama-project>.vercel.app/api-docs`, login, lalu coba `GET /components`.
+7. Buka `https://rig-planner-pws.vercel.app/api-docs`, login, lalu coba `GET /components`.
 
 Di production, `sequelize.sync` hanya membuat tabel yang belum ada. Perubahan kolom pada model tidak diterapkan otomatis ke tabel online.
 
@@ -151,7 +154,7 @@ Di production, `sequelize.sync` hanya membuat tabel yang belum ada. Perubahan ko
 
 ```
 index.js        → aplikasi Express, /health, /api-docs, /api/v1
-vercel.json     → konfigurasi deployment Vercel
+vercel.json     → region Vercel (Singapore)
 config/         → koneksi database (lokal dan production)
 models/         → 6 tabel (users, components, pc_builds, build_items, wishlist_items, build_notes)
 routes/api.js   → daftar endpoint
