@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const db = require("../models");
 const AppError = require("../utils/AppError");
+const { toKeyword } = require("../utils/text");
 const componentService = require("./componentService");
 
 const { WishlistItem, Component } = db;
@@ -31,8 +32,8 @@ async function list(userId, query) {
     const componentWhere = {};
     if (category) componentWhere.category = category;
 
-    if (q && q.trim()) {
-        const keyword = `%${q.trim()}%`;
+    const keyword = toKeyword(q);
+    if (keyword) {
         // Cari di nama komponen, merek, atau catatan
         where[Op.or] = [
             { "$component.name$": { [Op.iLike]: keyword } },
