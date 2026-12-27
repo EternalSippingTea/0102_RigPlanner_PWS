@@ -7,6 +7,8 @@ Backend REST API untuk **RigPlanner**, aplikasi perencanaan konfigurasi PC gamin
 - **Repositori Mobile (Android):** [0102_RigPlanner](https://github.com/EternalSippingTea/0102_RigPlanner)
 - **Live API (Vercel):** https://rig-planner-pws.vercel.app
 - **Swagger UI:** https://rig-planner-pws.vercel.app/api-docs
+- **ERD:** [Google Docs](https://docs.google.com/document/d/1GsDRCfMx6LCQWa8sz0rYqW3Izh6k8utEfby9XwBJ2vs/edit?usp=sharing)
+- **Use Case Diagram:** [Google Docs](https://docs.google.com/document/d/1rFv0eCwxmQ6IhBMt_kjPtu3D9wtNL3hoiUAHXa7gW2w/edit?usp=sharing)
 
 ---
 
