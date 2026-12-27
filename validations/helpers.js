@@ -53,7 +53,7 @@ function throwIfErrors(errors) {
 }
 
 module.exports = {
-    CATEGORIES, PURPOSES, PRIORITIES, MAX_ID,
+    CATEGORIES, PURPOSES, PRIORITIES, MAX_ID, MAX_PRICE,
     isBlank, isText, isPositiveNumber, isPositiveInt, isId,
     checkPrice, checkOptionalText, throwIfErrors
 };
