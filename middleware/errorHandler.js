@@ -14,6 +14,15 @@ function errorHandler(err, req, res, next) {
         return res.status(400).json({ code: "BAD_REQUEST", message: "Format JSON tidak valid." });
     }
 
+    // Body melebihi batas express.json (100 KB)
+    if (err.type === "entity.too.large") {
+        return res.status(413).json({ code: "PAYLOAD_TOO_LARGE", message: "Data yang dikirim terlalu besar." });
+    }
+    // Galat 4xx lain dari Express: URL rusak (%zz), charset tidak dikenal, dsb.
+    if (err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({ code: "BAD_REQUEST", message: "Permintaan tidak valid." });
+    }
+
     // Pelanggaran unik / relasi dari database
     if (err.name === "SequelizeUniqueConstraintError") {
         return res.status(409).json({ code: "CONFLICT", message: "Data sudah ada." });
@@ -24,8 +33,8 @@ function errorHandler(err, req, res, next) {
     if (err.name === "SequelizeValidationError") {
         return res.status(422).json({ code: "VALIDATION_ERROR", message: "Data yang dikirim tidak valid." });
     }
-    // id di URL bukan angka, dsb.
-    if (err.name === "SequelizeDatabaseError" && /invalid input syntax/.test(err.message)) {
+    // Cadangan: nilai yang tidak cocok dengan tipe kolom database
+    if (err.name === "SequelizeDatabaseError" && /invalid input syntax|out of range/.test(err.message)) {
         return res.status(400).json({ code: "BAD_REQUEST", message: "Parameter tidak valid." });
     }
 
