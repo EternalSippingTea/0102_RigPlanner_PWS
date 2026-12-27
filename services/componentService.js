@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const db = require("../models");
 const AppError = require("../utils/AppError");
+const { escapeLike, toKeyword } = require("../utils/text");
 
 const { Component, BuildItem, WishlistItem } = db;
 
@@ -18,8 +19,8 @@ async function list(userId, query) {
 
     const where = { [Op.and]: [visibleTo(userId)] };
 
-    if (q && q.trim()) {
-        const keyword = `%${q.trim()}%`;
+    const keyword = toKeyword(q);
+    if (keyword) {
         where[Op.and].push({ [Op.or]: [{ name: { [Op.iLike]: keyword } }, { brand: { [Op.iLike]: keyword } }] });
     }
     if (category) where[Op.and].push({ category });
@@ -80,8 +81,8 @@ async function isInUse(componentId) {
 async function ensureUnique(userId, name, brand, exceptId) {
     const where = {
         user_id: userId,
-        name: { [Op.iLike]: name },
-        brand: { [Op.iLike]: brand }
+        name: { [Op.iLike]: escapeLike(name) },
+        brand: { [Op.iLike]: escapeLike(brand) }
     };
     if (exceptId) where.id = { [Op.ne]: exceptId };
 
