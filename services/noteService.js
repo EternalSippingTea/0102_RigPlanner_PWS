@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const db = require("../models");
 const AppError = require("../utils/AppError");
+const { toKeyword } = require("../utils/text");
 const buildService = require("./buildService");
 
 const { BuildNote, PcBuild } = db;
@@ -21,8 +22,8 @@ async function list(userId, query) {
     const { q, status, priority, build_id } = query;
     const where = {};
 
-    if (q && q.trim()) {
-        const keyword = `%${q.trim()}%`;
+    const keyword = toKeyword(q);
+    if (keyword) {
         where[Op.or] = [{ title: { [Op.iLike]: keyword } }, { content: { [Op.iLike]: keyword } }];
     }
     if (status === "done") where.is_done = true;
