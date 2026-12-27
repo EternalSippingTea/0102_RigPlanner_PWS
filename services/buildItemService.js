@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const db = require("../models");
 const AppError = require("../utils/AppError");
+const { toKeyword } = require("../utils/text");
 const buildService = require("./buildService");
 const componentService = require("./componentService");
 const { checkQuantity } = require("../validations/buildItemValidation");
@@ -25,8 +26,8 @@ async function list(buildId, userId, query) {
     if (category) where.category = category;
 
     const componentWhere = {};
-    if (q && q.trim()) {
-        const keyword = `%${q.trim()}%`;
+    const keyword = toKeyword(q);
+    if (keyword) {
         componentWhere[Op.or] = [{ name: { [Op.iLike]: keyword } }, { brand: { [Op.iLike]: keyword } }];
     }
 
