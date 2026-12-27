@@ -22,6 +22,9 @@ app.get("/health", (req, res) => {
     res.json({ status: "UP", timestamp: new Date().toISOString() });
 });
 
+// Dokumentasi Swagger di /api-docs (tidak membutuhkan database)
+app.use(require("./routes/docs"));
+
 // Koneksi database dibuat sekali lalu dipakai ulang. Jika gagal, dicoba lagi pada request berikutnya.
 let databasePromise = null;
 
