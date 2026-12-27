@@ -5,7 +5,8 @@ async function connectDatabase() {
         await db.sequelize.authenticate();
         console.log("Database connected successfully");
 
-        await db.sequelize.sync({ alter: true });
+        // Di production hanya membuat tabel yang belum ada, tanpa mengubah tabel yang sudah berisi data
+        await db.sequelize.sync({ alter: process.env.NODE_ENV !== "production" });
         console.log("Database synchronized");
     } catch (err) {
         console.error("Database connection failed:", err.message);
