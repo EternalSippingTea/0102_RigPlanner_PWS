@@ -2,6 +2,8 @@
 // Sengaja TIDAK memakai database: input berupa objek biasa, jadi bisa diuji
 // langsung dengan `npm test` (NFR-18, NFR-22).
 
+const { normalizeSocket } = require("../utils/text");
+
 const STATUS = {
     COCOK: "COCOK",
     TIDAK_COCOK: "TIDAK_COCOK",
@@ -34,8 +36,8 @@ function checkK01(parts) {
     const missing = findMissing(parts, ["CPU", "Motherboard"]);
     if (missing.length) return notChecked("K-01", title, missing);
 
-    const cpu = parts.CPU.specs.socket;
-    const mobo = parts.Motherboard.specs.socket;
+    const cpu = normalizeSocket(parts.CPU.specs.socket);
+    const mobo = normalizeSocket(parts.Motherboard.specs.socket);
     const ok = cpu === mobo;
     return {
         code: "K-01", title, missing: [],
