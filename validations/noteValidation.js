@@ -1,4 +1,4 @@
-const { PRIORITIES, isBlank, isPositiveInt, throwIfErrors } = require("./helpers");
+const { PRIORITIES, isBlank, isText, isPositiveInt, checkOptionalText, throwIfErrors } = require("./helpers");
 
 // REQ-58
 function validateCreateNote(body) {
@@ -25,15 +25,17 @@ function checkFields(body, errors) {
     const { title, content, priority } = body;
 
     if (isBlank(title)) errors.title = "Judul wajib diisi.";
+    else if (!isText(title)) errors.title = "Judul harus berupa teks.";
     else if (title.trim().length > 100) errors.title = "Judul maksimal 100 karakter.";
 
-    if (!isBlank(content) && String(content).length > 1000) errors.content = "Isi maksimal 1.000 karakter.";
+    const contentError = checkOptionalText(content, "Isi", 1000);
+    if (contentError) errors.content = contentError;
 
     if (!PRIORITIES.includes(priority)) errors.priority = "Prioritas tidak valid.";
 
     return {
-        title: isBlank(title) ? title : title.trim(),
-        content: isBlank(content) ? null : String(content).trim(),
+        title: isText(title) ? title.trim() : title,
+        content: isText(content) && !isBlank(content) ? content.trim() : null,
         priority
     };
 }

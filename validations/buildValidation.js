@@ -1,4 +1,4 @@
-const { PURPOSES, isBlank, isPositiveInt, throwIfErrors } = require("./helpers");
+const { PURPOSES, isBlank, isText, checkPrice, checkOptionalText, throwIfErrors } = require("./helpers");
 
 // REQ-26, REQ-27 (dipakai untuk tambah dan ubah, REQ-30)
 function validateBuild(body) {
@@ -6,15 +6,16 @@ function validateBuild(body) {
     const errors = {};
 
     if (isBlank(name)) errors.name = "Nama konfigurasi wajib diisi.";
+    else if (!isText(name)) errors.name = "Nama harus berupa teks.";
     else if (name.trim().length > 100) errors.name = "Nama maksimal 100 karakter.";
 
     if (!PURPOSES.includes(purpose)) errors.purpose = "Tujuan tidak valid.";
 
-    if (!isPositiveInt(budget)) errors.budget = "Anggaran harus bilangan bulat lebih dari 0.";
+    const budgetError = checkPrice(budget, "Anggaran");
+    if (budgetError) errors.budget = budgetError;
 
-    if (!isBlank(description) && String(description).length > 500) {
-        errors.description = "Deskripsi maksimal 500 karakter.";
-    }
+    const descriptionError = checkOptionalText(description, "Deskripsi", 500);
+    if (descriptionError) errors.description = descriptionError;
 
     throwIfErrors(errors);
 
@@ -22,7 +23,7 @@ function validateBuild(body) {
         name: name.trim(),
         purpose,
         budget: Number(budget),
-        description: isBlank(description) ? null : String(description).trim()
+        description: isBlank(description) ? null : description.trim()
     };
 }
 

@@ -4,19 +4,19 @@ const MULTI_QTY_CATEGORIES = ["RAM", "Storage"];
 
 // REQ-34: jumlah 1-4 untuk RAM dan Storage, kategori lain harus 1
 function checkQuantity(category, quantity) {
-    const qty = quantity === undefined ? 1 : Number(quantity);
+    const qty = quantity === undefined ? 1 : quantity;
     const errors = {};
 
-    if (!Number.isInteger(qty) || qty < 1) {
+    if (!isPositiveInt(qty)) {
         errors.quantity = "Jumlah harus bilangan bulat minimal 1.";
-    } else if (MULTI_QTY_CATEGORIES.includes(category) && qty > 4) {
+    } else if (MULTI_QTY_CATEGORIES.includes(category) && Number(qty) > 4) {
         errors.quantity = "Jumlah untuk RAM dan Storage maksimal 4.";
-    } else if (!MULTI_QTY_CATEGORIES.includes(category) && qty !== 1) {
+    } else if (!MULTI_QTY_CATEGORIES.includes(category) && Number(qty) !== 1) {
         errors.quantity = `Jumlah untuk ${category} harus 1.`;
     }
 
     throwIfErrors(errors);
-    return qty;
+    return Number(qty);
 }
 
 function validateAddItem(body) {
