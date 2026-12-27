@@ -8,6 +8,7 @@ const buildItemController = require("../controller/buildItemController");
 const wishlistController = require("../controller/wishlistController");
 const noteController = require("../controller/noteController");
 const authMiddleware = require("../middleware/authMiddleware");
+const { validateIdParam, validateQuery } = require("../validations/requestValidation");
 
 // Autentikasi (tanpa token)
 router.post("/auth/register", authController.register);
@@ -16,6 +17,11 @@ router.post("/auth/refresh", authController.refresh);
 
 // Semua route di bawah ini wajib token (REQ-13)
 router.use(authMiddleware);
+
+// Cek ?query dan :id sebelum masuk ke controller
+router.use(validateQuery);
+router.param("id", validateIdParam);
+router.param("itemId", validateIdParam);
 
 router.post("/auth/logout", authController.logout);
 router.get("/auth/me", authController.me);
