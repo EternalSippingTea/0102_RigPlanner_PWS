@@ -10,6 +10,17 @@ const development = {
     logging: false
 };
 
+// Dipakai di Vercel (NODE_ENV=production): satu URL dari Supabase, wajib SSL
+const production = {
+    use_env_variable: "POSTGRES_URL",
+    dialect: "postgres",
+    logging: false,
+    dialectOptions: {
+        ssl: { rejectUnauthorized: false }
+    }
+};
+
 module.exports = {
-    development
+    development,
+    production
 };
