@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const db = require("../models");
 const AppError = require("../utils/AppError");
+const { escapeLike, toKeyword } = require("../utils/text");
 const { calculateSummary } = require("./compatibilityService");
 
 const { PcBuild, BuildItem, BuildNote, Component } = db;
@@ -39,8 +40,8 @@ async function list(userId, query) {
     const { q, purpose } = query;
     const where = { user_id: userId };
 
-    if (q && q.trim()) {
-        const keyword = `%${q.trim()}%`;
+    const keyword = toKeyword(q);
+    if (keyword) {
         where[Op.or] = [{ name: { [Op.iLike]: keyword } }, { description: { [Op.iLike]: keyword } }];
     }
     if (purpose) where.purpose = purpose;
@@ -76,7 +77,7 @@ async function getSummary(id, userId) {
 
 // Nama unik per user (REQ-27)
 async function ensureUniqueName(userId, name, exceptId) {
-    const where = { user_id: userId, name: { [Op.iLike]: name } };
+    const where = { user_id: userId, name: { [Op.iLike]: escapeLike(name) } };
     if (exceptId) where.id = { [Op.ne]: exceptId };
 
     if (await PcBuild.count({ where })) {
