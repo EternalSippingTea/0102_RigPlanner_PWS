@@ -1,4 +1,4 @@
-const { PRIORITIES, isBlank, isPositiveInt, throwIfErrors } = require("./helpers");
+const { PRIORITIES, isBlank, isText, isPositiveInt, checkPrice, checkOptionalText, throwIfErrors } = require("./helpers");
 
 // REQ-51, REQ-52
 function validateCreateWishlist(body) {
@@ -20,14 +20,18 @@ function validateUpdateWishlist(body) {
 function checkFields(body, errors) {
     const { target_price, priority, notes } = body;
 
-    if (!isPositiveInt(target_price)) errors.target_price = "Target harga harus bilangan bulat lebih dari 0.";
+    const priceError = checkPrice(target_price, "Target harga");
+    if (priceError) errors.target_price = priceError;
+
     if (!PRIORITIES.includes(priority)) errors.priority = "Prioritas tidak valid.";
-    if (!isBlank(notes) && String(notes).length > 500) errors.notes = "Catatan maksimal 500 karakter.";
+
+    const notesError = checkOptionalText(notes, "Catatan", 500);
+    if (notesError) errors.notes = notesError;
 
     return {
         target_price: Number(target_price),
         priority,
-        notes: isBlank(notes) ? null : String(notes).trim()
+        notes: isText(notes) && !isBlank(notes) ? notes.trim() : null
     };
 }
 
