@@ -12,6 +12,7 @@ Backend REST API untuk aplikasi Android **RigPlanner**, aplikasi perencanaan kon
 | Database | PostgreSQL, Sequelize 6 (driver `pg`) |
 | Autentikasi | JWT (`jsonwebtoken`), `bcrypt` |
 | Pengujian | Test runner bawaan Node.js |
+| Dokumentasi API | OpenAPI 3, Swagger UI |
 | Deployment | Vercel, PostgreSQL dari Supabase |
 
 ## Status fitur
@@ -26,6 +27,7 @@ Backend REST API untuk aplikasi Android **RigPlanner**, aplikasi perencanaan kon
 | Wishlist Komponen (CRUDS) | Sudah dibuat |
 | Catatan Upgrade Konfigurasi (CRUDS) | Sudah dibuat |
 | Validasi input | Sudah dibuat, 8 unit test lulus |
+| Dokumentasi Swagger | Sudah dibuat, semua endpoint, 2 unit test lulus |
 | Konfigurasi deployment Vercel | Sudah dibuat |
 
 ## Progres mingguan
@@ -88,6 +90,7 @@ Kebutuhan: Node.js, npm, dan PostgreSQL yang sudah berjalan.
    ```
    Jalankan **sekali saja**, karena menjalankannya lagi akan menggandakan komponen bawaan.
 6. Cek server di `http://localhost:3000/health`. Respons yang benar berisi `"status": "UP"`.
+7. Buka dokumentasi Swagger di `http://localhost:3000/api-docs`.
 
 ### Perintah npm
 
@@ -95,7 +98,7 @@ Kebutuhan: Node.js, npm, dan PostgreSQL yang sudah berjalan.
 |---|---|
 | `npm start` | Menjalankan server |
 | `npm run dev` | Menjalankan server dengan restart otomatis (nodemon) |
-| `npm test` | Menguji perhitungan biaya, kompatibilitas, dan validasi input, tanpa database |
+| `npm test` | Menguji perhitungan biaya, kompatibilitas, validasi input, dan kelengkapan Swagger, tanpa database |
 | `npm run seed` | Mengisi komponen bawaan |
 | `npm run seed:undo` | Menghapus komponen bawaan (gagal jika masih dipakai konfigurasi atau wishlist) |
 
@@ -140,30 +143,40 @@ Vercel tidak dapat mengakses PostgreSQL di laptop, jadi versi online memakai dat
    $env:NODE_ENV="production"; $env:POSTGRES_URL="<POSTGRES_URL dari Supabase>"
    npm run seed
    ```
-7. Cek `https://<nama-project>.vercel.app/health`, lalu login dan coba `GET /api/v1/components`.
+7. Buka `https://<nama-project>.vercel.app/api-docs`, login, lalu coba `GET /components`.
 
 Di production, `sequelize.sync` hanya membuat tabel yang belum ada. Perubahan kolom pada model tidak diterapkan otomatis ke tabel online.
 
 ## Struktur folder
 
 ```
-index.js        → aplikasi Express, /health, /api/v1
+index.js        → aplikasi Express, /health, /api-docs, /api/v1
 vercel.json     → konfigurasi deployment Vercel
 config/         → koneksi database (lokal dan production)
 models/         → 6 tabel (users, components, pc_builds, build_items, wishlist_items, build_notes)
 routes/api.js   → daftar endpoint
+routes/docs.js  → halaman Swagger UI
+docs/           → dokumen OpenAPI untuk Swagger
 middleware/     → cek JWT, penanganan galat
 controller/     → menerima request, mengirim response
 validations/    → aturan validasi input (pesan per kolom)
 services/       → logika bisnis + query database
 seeders/        → data komponen bawaan
-tests/          → uji perhitungan biaya, kompatibilitas, dan validasi input
+tests/          → uji perhitungan biaya, kompatibilitas, validasi input, dan Swagger
 utils/          → kelas AppError dan pengolah teks (socket, kata kunci pencarian)
 ```
 
 Alur: **route → controller → validation → service → model**.
 
 ## Dokumentasi API
+
+Dokumentasi interaktif (Swagger UI) tersedia di `/api-docs`, dan dokumen OpenAPI di `/api-docs.json`. Untuk mencoba endpoint yang membutuhkan token:
+
+1. Jalankan `POST /auth/register`, lalu `POST /auth/login`.
+2. Salin `accessToken` dari response login.
+3. Klik **Authorize**, tempel token, lalu coba endpoint lainnya.
+
+Tampilan Swagger UI dimuat dari CDN, jadi membutuhkan koneksi internet.
 
 Semua endpoint memakai awalan `/api/v1`. Selain register, login, dan refresh, setiap request wajib menyertakan header:
 
